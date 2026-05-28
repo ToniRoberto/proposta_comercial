@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Proposta Comercial — Sistema de Gestão de amburgueria</title>
+    <style>
+        :root {
+            --ink: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --orange: #ea580c;
+            --blue: #2563eb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Inter, Georgia, serif;
+            color: var(--ink);
+            line-height: 1.55;
+            font-size: 11pt;
+        }
+        .doc { max-width: 780px; margin: 0 auto; padding: 2rem 2.25rem 3rem; }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .toolbar a, .toolbar button {
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--ink);
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .toolbar .btn-primary {
+            background: var(--orange);
+            border-color: var(--orange);
+            color: #fff;
+        }
+        .toolbar .save-status { margin-left: auto; align-self: center; }
+        .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .empty p { color: var(--muted); max-width: 28rem; margin: 0.5rem auto 1rem; }
+        .letterhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            border-bottom: 2px solid var(--orange);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .letterhead h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .letterhead .meta {
+            text-align: right;
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-family: "Segoe UI", sans-serif;
+        }
+        .field { margin-bottom: 1rem; font-size: 0.9rem; }
+        .field label {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 0.15rem;
+        }
+        .field .line { border-bottom: 1px solid var(--border); min-height: 1.4rem; }
+        .client-panel {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.15rem 0.35rem;
+            margin-bottom: 1.25rem;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .client-panel__head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+        .client-panel__head h2 {
+            margin: 0;
+            border: none;
+            padding: 0;
+            font-size: 0.95rem;
+            color: var(--ink);
+        }
+        .save-status {
+            font-size: 0.72rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .save-status.is-saved { color: #15803d; }
+        .client-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 1rem;
+        }
+        .client-grid .field--full { grid-column: 1 / -1; }
+        .field-input {
+            width: 100%;
+            border: none;
+            border-bottom: 1px solid #cbd5e1;
+            background: #fff;
+            padding: 0.35rem 0.15rem;
+            font: inherit;
+            color: var(--ink);
+            border-radius: 0;
+        }
+        .field-input:focus {
+            outline: none;
+            border-bottom-color: var(--blue);
+            background: #fff;
+        }
+        .field-input::placeholder { color: #94a3b8; }
+        .field-input--inline {
+            display: inline-block;
+            width: auto;
+            min-width: 5rem;
+            max-width: 8rem;
+            padding: 0.1rem 0.25rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .meta-input-wrap {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.25rem;
+        }
+        .sig-field {
+            margin-top: 0.45rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.35rem;
+        }
+        .sig-field span {
+            flex: 0 0 auto;
+            font-size: 0.82rem;
+        }
+        .sig-field .field-input {
+            flex: 1;
+            min-width: 0;
+        }
+        .sig-value {
+            flex: 1;
+            min-width: 0;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            padding: 0.2rem 0;
+            min-height: 1.35rem;
+        }
+        .sig-value.is-empty {
+            color: var(--muted);
+            font-weight: 400;
+        }
+        @media (max-width: 640px) {
+            .client-grid { grid-template-columns: 1fr; }
+        }
+        h2 {
+            font-family: "Segoe UI", sans-serif;
+            font-size: 1rem;
+            margin: 1.5rem 0 0.6rem;
+            color: var(--blue);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.25rem;
+        }
+        p { margin: 0.5rem 0; }
+        ul { margin: 0.4rem 0; padding-left: 1.25rem; }
+        li { margin-bottom: 0.25rem; }
+        .highlight {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            padding: 1rem 1.15rem;
+            margin: 1rem 0;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .highlight--muted {
+            background: #f8fafc;
+            border-color: var(--border);
+        }
+        .highlight .price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--orange);
+        }
+        .highlight .alt {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 0.35rem;
+        }
+        .badge-selected {
+            display: inline-block;
+            background: var(--blue);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            margin-left: 0.35rem;
+            vertical-align: middle;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            font-family: "Segoe UI", sans-serif;
+            margin: 0.75rem 0;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.6rem;
+            text-align: left;
+        }
+        th { background: #f8fafc; font-weight: 600; }
+        .timeline td:first-child { width: 22%; font-weight: 600; white-space: nowrap; }
+        .invest-table td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+        .signatures {
+            max-width: 420px;
+            margin-top: 2.5rem;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 0.88rem;
+        }
+        .sig-line { border-top: 1px solid var(--ink); margin-top: 2.5rem; padding-top: 0.35rem; }
+        .print-hint {
+            background: #fef3c7;
+            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.82rem;
+            font-family: "Segoe UI", sans-serif;
+            margin-bottom: 1rem;
+        }
+        footer {
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            padding-top: 0.75rem;
+        }
+        @media print {
+            .toolbar, .print-hint, .empty, .client-panel__head .save-status { display: none !important; }
+            .doc { padding: 0.75rem; }
+            .client-panel {
+                background: transparent;
+                border: none;
+                padding: 0;
+                margin-bottom: 1rem;
+            }
+            .field-input {
+                background: transparent !important;
+                border: none !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+                padding-left: 0;
+                padding-right: 0;
+            }
+            .field-input::placeholder { color: transparent; }
+        }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+<script src="comercial-shared.js"></script>
+<script>
+(function () {
+    var app = document.getElementById('app');
+    var CS = window.ComercialShared;
+
+    function esc(s) {
+        return String(s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderEmpty() {
+        app.innerHTML =
+            '<div class="empty">' +
+            '<h1 style="font-family:Segoe UI,sans-serif;margin:0 0 0.5rem">Proposta comercial</h1>' +
+            '<p>Seleccione um plano e add-ons no comparativo para gerar a proposta automaticamente.</p>' +
+            '<a href="comparativo-planos.html" style="display:inline-block;padding:0.65rem 1.1rem;background:#ea580c;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-family:Segoe UI,sans-serif">Ir ao comparativo de planos</a>' +
+            '</div>';
+    }
+
+    function attrEsc(s) {
+        return esc(s).replace(/'/g, '&#39;');
+    }
+
+    function clientField(client, key, label, opts) {
+        opts = opts || {};
+        var val = client && client[key] ? attrEsc(client[key]) : '';
+        var cls = 'field' + (opts.full ? ' field--full' : '');
+        var type = opts.type || 'text';
+        var ph = opts.placeholder || '';
+        return (
+            '<div class="' + cls + '">' +
+            '<label for="client-' + key + '">' + esc(label) + '</label>' +
+            '<input class="field-input" id="client-' + key + '" type="' + type + '" ' +
+            'data-client-field="' + key + '" value="' + val + '" placeholder="' + attrEsc(ph) + '"' +
+            (opts.required ? ' required' : '') + '>' +
+            '</div>'
+        );
+    }
+
+    function displaySignName(client) {
+        var name = (client.businessName || client.contactName || '').trim();
+        return name || '—';
+    }
+
+    function displaySignDoc(client) {
+        var doc = (client.document || '').trim();
+        return doc || '—';
+    }
+
+    function bindClientForm(currentState) {
+        var saveStatus = document.getElementById('save-status');
+        var saveTimer = null;
+
+        function syncSignature() {
+            var business = document.getElementById('client-businessName');
+            var contact = document.getElementById('client-contactName');
+            var docInput = document.getElementById('client-document');
+            var sigName = document.getElementById('sig-name');
+            var sigDoc = document.getElementById('sig-document');
+
+            if (sigName) {
+                var name = (business && business.value.trim()) || (contact && contact.value.trim()) || '—';
+                sigName.textContent = name;
+                sigName.classList.toggle('is-empty', name === '—');
+            }
+            if (sigDoc && docInput) {
+                var doc = docInput.value.trim() || '—';
+                sigDoc.textContent = doc;
+                sigDoc.classList.toggle('is-empty', doc === '—');
+            }
+        }
+
+        function markSaved() {
+            if (!saveStatus) return;
+            saveStatus.textContent = 'Dados guardados ✓';
+            saveStatus.classList.add('is-saved');
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function () {
+                saveStatus.textContent = 'Gravação automática activa';
+                saveStatus.classList.remove('is-saved');
+            }, 2200);
+        }
+
+        app.querySelectorAll('[data-client-field]').forEach(function (input) {
+            var key = input.getAttribute('data-client-field');
+            input.addEventListener('input', function () {
+                currentState = CS.updateClient(currentState, (function () {
+                    var patch = {};
+                    patch[key] = input.value;
+                    return patch;
+                })()) || currentState;
+                markSaved();
+                syncSignature();
+            });
+        });
+
+        syncSignature();
+
+        var btnPrint = document.getElementById('btn-print');
+        if (btnPrint) {
+            btnPrint.addEventListener('click', function () {
+                var business = document.getElementById('client-businessName');
+                if (business && !business.value.trim()) {
+                    business.focus();
+                    if (saveStatus) {
+                        saveStatus.textContent = 'Preencha o nome do restaurante';
+                        saveStatus.classList.remove('is-saved');
+                    }
+                    return;
+                }
+                window.print();
+            });
+        }
+    }
+
+    function renderProposal(state) {
+        var data = CS.compute(state);
+        if (!data) {
+            renderEmpty();
+            return;
+        }
+
+        var plan = data.plan;
+        var scope = CS.getScope(data.planId);
+        var implRows = CS.getImplementationRows(data.planId, data.addons);
+        var unselectedAddons = CS.getUnselectedAddons(data.planId, data.addons);
+        var limitations = CS.getLimitations(data.planId, data.addons);
+        var datePt = CS.formatDatePt(data.generatedAt);
+        var client = state.client || CS.normalizeClient({});
+
+        var scopeHtml = scope.map(function (item) {
+            return '<li>' + item + '</li>';
+        }).join('');
+
+        var implHtml = implRows.map(function (row) {
+            return '<tr><td>' + row[0] + '</td><td>' + row[1] + '</td></tr>';
+        }).join('');
+
+        var investLines = data.lines.filter(function (l) {
+            return l.kind !== 'plan';
+        }).map(function (l) {
+            return '<tr><td>' + esc(l.label) + '</td><td>' + esc(l.value) + '</td></tr>';
+        }).join('');
+
+        investLines +=
+            '<tr><td><strong>Investimento inicial</strong></td><td><strong>' + CS.money(data.initial) + '</strong></td></tr>';
+        if (data.recurring > 0) {
+            investLines += '<tr><td>Recorrente (mensal)</td><td>' + CS.moneyDec(data.recurring) + '/mês</td></tr>';
+        }
+        if (data.annualExtra > 0) {
+            investLines += '<tr><td>Add-ons anuais</td><td>' + CS.money(data.annualExtra) + '/ano</td></tr>';
+        }
+        investLines += '<tr><td><strong>Total estimado (1.º ano)</strong></td><td><strong>' + CS.money(Math.round(data.year1)) + '</strong></td></tr>';
+
+        var addonsContracted = '';
+        if (data.addons.length) {
+            addonsContracted =
+                '<h2>6. Add-ons contratados</h2>' +
+                '<ul>' +
+                data.addons.map(function (a) {
+                    return '<li>' + esc(a.name) + ' — <strong>' + esc(a.label) + '</strong></li>';
+                }).join('') +
+                '</ul>';
+        }
+
+        var optionalAddons = '';
+        if (unselectedAddons.length) {
+            optionalAddons =
+                '<h2>' + (data.addons.length ? '7' : '6') + '. Opcionais não incluídos</h2>' +
+                '<ul>' +
+                unselectedAddons.map(function (a) {
+                    return '<li>' + esc(a.name) + ' — <strong>' + esc(a.label) + '</strong></li>';
+                }).join('') +
+                '<li>Hardware (tablets, PCs, impressoras, rede Wi‑Fi)</li>' +
+                '<li>Conteúdo extra: fotos profissionais, copywriting, domínio próprio (se não incluído)</li>' +
+                '<li>Nota fiscal eletrónica / integração fiscal</li>' +
+                '</ul>';
+        } else {
+            optionalAddons =
+                '<h2>' + (data.addons.length ? '7' : '6') + '. Não incluído</h2>' +
+                '<ul>' +
+                '<li>Hardware (tablets, PCs, impressoras, rede Wi‑Fi)</li>' +
+                '<li>Conteúdo extra: fotos profissionais, copywriting, domínio próprio (se não incluído)</li>' +
+                '<li>Nota fiscal eletrónica / integração fiscal</li>' +
+                '</ul>';
+        }
+
+        var sectionOffset = data.addons.length ? 1 : 0;
+        var paySection = 6 + sectionOffset;
+        var premSection = paySection + 1;
+        var limSection = premSection + 1;
+        var aceiteSection = limSection + 1;
+
+        var billingPrimary = '';
+        var billingSecondary = '';
+
+        if (data.billing === 'monthly') {
+            billingPrimary =
+                '<div class="highlight">' +
+                '<div><strong>Forma de cobrança seleccionada — Mensal</strong> <span class="badge-selected">Simulador</span></div>' +
+                '<div class="price">' + CS.moneyDec(plan.setup) + ' + ' + CS.moneyDec(data.recurring) + '/mês</div>' +
+                '<div class="alt">Setup (único) + mensalidade do plano' +
+                (data.addons.length ? ' + add-ons' : '') +
+                ' · investimento inicial total: <strong>' + CS.money(data.initial) + '</strong></div>' +
+                '</div>';
+            billingSecondary =
+                '<div class="highlight highlight--muted">' +
+                '<div><strong>Alternativa — Licença anual</strong></div>' +
+                '<div class="price" style="color:var(--blue);font-size:1.25rem">' + CS.moneyDec(plan.annual) + '/ano</div>' +
+                '<div class="alt">Equivalente a ~' + CS.moneyDec(plan.annual / 12) + '/mês (sem contar add-ons)</div>' +
+                '</div>';
+        } else {
+            billingPrimary =
+                '<div class="highlight">' +
+                '<div><strong>Forma de cobrança seleccionada — Anual</strong> <span class="badge-selected">Simulador</span></div>' +
+                '<div class="price" style="color:var(--blue)">' + CS.moneyDec(plan.annual) + '/ano</div>' +
+                '<div class="alt">Licença anual do plano + add-ons únicos seleccionados · total inicial: <strong>' + CS.money(data.initial) + '</strong></div>' +
+                '</div>';
+            billingSecondary =
+                '<div class="highlight highlight--muted">' +
+                '<div><strong>Alternativa — Setup + mensalidade</strong></div>' +
+                '<div class="price">' + CS.moneyDec(plan.setup) + ' + ' + CS.moneyDec(plan.monthly) + '/mês</div>' +
+                '<div class="alt">Modelo de implementação parcelada com suporte mensal</div>' +
+                '</div>';
+        }
+
+        var objetoExtra = '';
+        if (data.planId === 'essencial') {
+            objetoExtra = ' Foco em delivery e retirada, ideal para cozinhas compactas sem operação completa de salão.';
+        } else if (data.planId === 'premium') {
+            objetoExtra = ' Inclui impressão térmica, hospedagem gerida no 1.º ano, branding e suporte estendido com SLA.';
+        }
+
+        var timelineRows = '';
+        if (data.planId === 'essencial') {
+            timelineRows =
+                '<tr><td>Semana 1</td><td>Kick-off · instalação · cadastro de produtos e categorias · testes de pedido online e KDS</td><td>3–4 dias úteis</td></tr>' +
+                '<tr><td>Semana 2</td><td>Treinamento (' + esc(plan.trainingHours) + ') · go-live · suporte ' + esc(plan.support) + '</td><td>2–5 dias úteis</td></tr>';
+        } else if (data.planId === 'premium') {
+            timelineRows =
+                '<tr><td>Semana 1</td><td>Kick-off · instalação · VPS/SSL · cadastro ampliado · mesas e zonas CEP</td><td>4–6 dias úteis</td></tr>' +
+                '<tr><td>Semana 2</td><td>Fichas técnicas · impressão térmica · branding · testes integrados</td><td>4–6 dias úteis</td></tr>' +
+                '<tr><td>Semana 3</td><td>Treinamento (' + esc(plan.trainingHours) + ') · go-live · suporte ' + esc(plan.support) + '</td><td>2–6 dias úteis</td></tr>';
+        } else {
+            timelineRows =
+                '<tr><td>Semana 1</td><td>Kick-off · instalação · cadastro · mesas e zonas CEP</td><td>3–5 dias úteis</td></tr>' +
+                '<tr><td>Semana 2</td><td>Fichas técnicas · staff · testes ponta-a-ponta · ajustes</td><td>3–5 dias úteis</td></tr>' +
+                '<tr><td>Semana 2–3</td><td>Treinamento (' + esc(plan.trainingHours) + ') · QR · go-live · suporte ' + esc(plan.support) + '</td><td>1–4 dias úteis</td></tr>';
+        }
+
+        app.innerHTML =
+            '<div class="doc">' +
+            '<div class="toolbar">' +
+            '<button type="button" class="btn-primary" id="btn-print">Imprimir / PDF</button>' +
+            '<a href="comparativo-planos.html">← Ajustar no comparativo</a>' +
+            '<span class="save-status" id="save-status">Gravação automática activa</span>' +
+            '</div>' +
+            '<p class="print-hint">Preencha os dados abaixo — são guardados automaticamente. Depois use <strong>Imprimir / PDF</strong> (Ctrl+P) para formalizar.</p>' +
+            '<div class="letterhead">' +
+            '<div><h1>Proposta Comercial</h1>' +
+            '<p style="margin:0.25rem 0 0;font-size:0.95rem;color:var(--muted)">Sistema de Gestão de amburgueria — Plano ' + esc(plan.name) + '</p></div>' +
+            '<div class="meta">' +
+            '<div class="meta-input-wrap">Proposta n.º <input class="field-input field-input--inline" id="client-proposalNumber" type="text" data-client-field="proposalNumber" value="' + attrEsc(client.proposalNumber) + '" placeholder="001/2026"></div>' +
+            '<div>Validade: <strong>15 dias</strong></div>' +
+            '<div>Data: <strong>' + esc(datePt) + '</strong></div>' +
+            '</div></div>' +
+            '<section class="client-panel" aria-label="Dados do cliente">' +
+            '<div class="client-panel__head"><h2>Dados do cliente</h2></div>' +
+            '<div class="client-grid">' +
+            clientField(client, 'businessName', 'Cliente / Restaurante', { full: true, placeholder: 'Ex.: Hamburgueria do Centro Ltda.', required: true }) +
+            clientField(client, 'contactName', 'Contacto / Responsável', { placeholder: 'Ex.: João Silva' }) +
+            clientField(client, 'phone', 'Telefone / WhatsApp', { type: 'tel', placeholder: '(11) 99999-9999' }) +
+            clientField(client, 'email', 'E-mail', { type: 'email', placeholder: 'contato@restaurante.com.br' }) +
+            clientField(client, 'document', 'CNPJ / CPF', { placeholder: '00.000.000/0001-00' }) +
+            clientField(client, 'city', 'Cidade / UF', { placeholder: 'São Paulo — SP' }) +
+            clientField(client, 'address', 'Endereço do estabelecimento', { full: true, placeholder: 'Rua, número, bairro, CEP' }) +
+            '</div></section>' +
+            '<h2>1. Objeto</h2>' +
+            '<p>Fornecimento, implementação e suporte do <strong>Sistema de Gestão de amburgueria</strong>, conforme o <strong>Plano ' + esc(plan.name) + '</strong> e os itens seleccionados nesta proposta.' + esc(objetoExtra) + '</p>' +
+            '<h2>2. Escopo incluído (Plano ' + esc(plan.name) + ')</h2>' +
+            '<ul>' + scopeHtml + '</ul>' +
+            '<h2>3. Serviços de implementação</h2>' +
+            '<table><thead><tr><th>Entrega</th><th>Detalhe</th></tr></thead><tbody>' + implHtml + '</tbody></table>' +
+            '<h2>4. Cronograma (' + esc(plan.timeline) + ')</h2>' +
+            '<table class="timeline"><thead><tr><th>Fase</th><th>Actividades</th><th>Duração</th></tr></thead><tbody>' + timelineRows + '</tbody></table>' +
+            '<p style="font-size:0.85rem;color:var(--muted)">Prazo estimado após recepção do sinal e materiais do cliente (cardápio, preços, fotos, CEPs quando aplicável).</p>' +
+            '<h2>5. Investimento</h2>' +
+            billingPrimary +
+            billingSecondary +
+            '<table class="invest-table"><thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>' + investLines + '</tbody></table>' +
+            addonsContracted +
+            optionalAddons +
+            '<h2>' + paySection + '. Condições de pagamento</h2>' +
+            '<table><tbody>' +
+            '<tr><td>Sinal na aceitação</td><td><strong>40%</strong> do investimento inicial (' + CS.money(Math.round(data.initial * 0.4)) + ')</td></tr>' +
+            '<tr><td>Entrega / go-live</td><td><strong>40%</strong> do investimento inicial (' + CS.money(Math.round(data.initial * 0.4)) + ')</td></tr>' +
+            '<tr><td>30 dias após go-live</td><td><strong>20%</strong> restante (' + CS.money(Math.round(data.initial * 0.2)) + ')</td></tr>' +
+            (data.recurring > 0 ? '<tr><td>Mensalidade recorrente</td><td><strong>' + CS.moneyDec(data.recurring) + '/mês</strong>, via PIX ou transferência</td></tr>' : '') +
+            '</tbody></table>' +
+            '<h2>' + premSection + '. Premissas e responsabilidades do cliente</h2>' +
+            '<ul>' +
+            '<li>Fornecer cardápio, preços, fotos e política de entrega em até 5 dias úteis após o sinal</li>' +
+            '<li>Indicar responsável para decisões e testes de aceitação</li>' +
+            '<li>Garantir internet estável no estabelecimento e dispositivos para cozinha/garçom</li>' +
+            '<li>Designar equipa para treinamento (' + esc(plan.trainingHours) + ')</li>' +
+            '</ul>' +
+            '<h2>' + limSection + '. Limitações técnicas acordadas</h2>' +
+            '<p>' + esc(limitations) + '</p>' +
+            '<h2>' + aceiteSection + '. Aceite</h2>' +
+            '<p>Ao assinar, o cliente declara concordar com o escopo, valores e cronograma desta proposta, incluindo plano <strong>' + esc(plan.name) + '</strong>' +
+            (data.addons.length ? ' e add-ons listados na secção 6' : '') + '.</p>' +
+            '<div class="signatures">' +
+            '<div class="sig-line">Cliente / Restaurante</div>' +
+            '<div class="sig-field"><span>Nome:</span><span class="sig-value' + (displaySignName(client) === '—' ? ' is-empty' : '') + '" id="sig-name">' + esc(displaySignName(client)) + '</span></div>' +
+            '<div class="sig-field"><span>CPF/CNPJ:</span><span class="sig-value' + (displaySignDoc(client) === '—' ? ' is-empty' : '') + '" id="sig-document">' + esc(displaySignDoc(client)) + '</span></div>' +
+            '</div>' +
+            '<footer>Proposta comercial — Sistema de Gestão de amburgueria · Plano ' + esc(plan.name) +
+            (client.businessName ? ' · ' + esc(client.businessName) : '') +
+            ' · Valores em R$ (BRL). Documento sujeito a validade de 15 dias.</footer>' +
+            '</div>';
+
+        document.title = 'Proposta Comercial' + (client.businessName ? ' — ' + client.businessName : ' — Plano ' + plan.name);
+        bindClientForm(state);
+    }
+
+    var state = CS.loadState();
+    if (!state) {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('plan') && CS.PLANS[params.get('plan')]) {
+            state = CS.normalizeState({
+                plan: params.get('plan'),
+                billing: params.get('billing') || 'monthly',
+                addons: (params.get('addons') || '').split(',').filter(Boolean)
+            });
+        }
+    }
+
+    if (state) {
+        renderProposal(state);
+    } else {
+        renderEmpty();
+    }
+})();
+</script>
+</body>
+</html>
